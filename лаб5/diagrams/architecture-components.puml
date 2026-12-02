@@ -1,0 +1,94 @@
+@startuml
+title E-Library System — Архітектура компонентів (UML Component Diagram)
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam componentStyle uml2
+skinparam linetype ortho
+
+' --- Зовнішні інтеграції (поза межею системи) ---
+cloud "External Integrations" {
+  component [University OAuth2 /\nIdentity Provider] as OAuthProvider
+  component [Email / SMTP Gateway\n(Notification Service)] as EmailGateway
+}
+
+interface "ITokenValidation" as IToken
+interface "IEmailNotification" as IEmail
+
+OAuthProvider -up- IToken
+EmailGateway -up- IEmail
+
+' --- Межа системи E-Library System ---
+package "E-Library System Boundary" {
+
+  ' Шар презентації (UI)
+  package "Presentation Layer" {
+    component [Reader Web UI] as ReaderUI
+    component [Librarian Web UI] as LibrarianUI
+  }
+
+  ' Інтерфейси API
+  interface "ILoanAPI" as ILoanAPI
+  interface "ICatalogAPI" as ICatalogAPI
+
+  ' Шар API
+  component [API Gateway /\nREST Controllers] as APIGateway
+  APIGateway -up- ILoanAPI
+  APIGateway -up- ICatalogAPI
+
+  ReaderUI -( ILoanAPI
+  ReaderUI -( ICatalogAPI
+  LibrarianUI -( ILoanAPI
+  LibrarianUI -( ICatalogAPI
+
+  ' Залежність API від зовнішньої автентифікації
+  APIGateway -( IToken
+
+  ' Інтерфейси бізнес-логіки
+  interface "ILoanManagement" as ILoanMgmt
+  interface "ICatalogSearch" as ICatalogSearch
+
+  ' Шар сервісів (Business Logic & Workers)
+  package "Application Services" {
+    component [Loan Service] as LoanService
+    component [Catalog Service] as CatalogService
+    component [Overdue Scheduler] as Scheduler
+  }
+
+  LoanService -up- ILoanMgmt
+  CatalogService -up- ICatalogSearch
+
+  APIGateway -( ILoanMgmt
+  APIGateway -( ICatalogSearch
+
+  ' Зовнішня залежність планувальника від SMTP-шлюзу
+  Scheduler -( IEmail
+
+  ' Інтерфейси доступу до даних
+  interface "ILoanRepository" as ILoanRepo
+  interface "IBookRepository" as IBookRepo
+
+  ' Шар доступу до даних (Data Access)
+  package "Data Access Layer" {
+    component [Loan Repository] as LoanRepo
+    component [Book Repository] as BookRepo
+  }
+
+  LoanRepo -up- ILoanRepo
+  BookRepo -up- IBookRepo
+
+  LoanService -( ILoanRepo
+  LoanService -( IBookRepo
+  CatalogService -( IBookRepo
+  Scheduler -( ILoanRepo
+
+  ' База даних
+  interface "ISQLConnection" as ISQL
+  database "PostgreSQL Database\n(User, Author, Book, Loan)" as DB
+
+  DB -up- ISQL
+  LoanRepo -( ISQL
+  BookRepo -( ISQL
+}
+
+@enduml
