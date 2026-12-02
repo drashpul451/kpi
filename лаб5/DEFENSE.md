@@ -18,5 +18,5 @@
 3. **Із Sequence та Activity-діаграмами (Завдання 3 і 4):** Усі учасники попередніх діаграмм мають пряму відповідність компонентам (`UI` → `Reader/Librarian Web UI`, `LoanController` → `API Gateway`, `LoanService` → `Loan Service`, `Notification Service` → `Overdue Scheduler` + `Email / SMTP Gateway`).
 
 ### Здача:
-(а) Посилання на GitHub PR: `https://github.com/drashpul451/kpi/pull/1`  
-(б) Цей заповнений `DEFENSE.md` (ідентичний у PR та в Google Classroom).
+(а) Посилання на GitHub: `https://github.com/drashpul451/kpi/tree/main/%D0%BB%D0%B0%D0%B15`  
+(б) Цей заповнений `DEFENSE.md`.
